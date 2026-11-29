@@ -1,7 +1,19 @@
 """Guardrails: qué puede hacer el agente, cuántas veces y con qué aprobación."""
 import difflib
+import json
 import re
 from dataclasses import dataclass, field
+
+
+def _confirmar_si_no(pregunta: str, input_fn=input, print_fn=print) -> bool:
+    """Solicita confirmación estricta [s/n] reintentando ante respuestas inválidas."""
+    while True:
+        respuesta = input_fn(pregunta).strip().lower()
+        if respuesta == "s":
+            return True
+        if respuesta == "n":
+            return False
+        print_fn("Entrada inválida: responde únicamente 's' para aprobar o 'n' para rechazar.")
 
 
 def pedir_aprobacion_edicion(args: dict, input_fn=input, print_fn=print) -> bool:
@@ -18,16 +30,17 @@ def pedir_aprobacion_edicion(args: dict, input_fn=input, print_fn=print) -> bool
             lineterm="",
         )
     )
-    print_fn(f"\n=== SOLICITUD DE APROBACIÓN HUMANA (editar_archivo) ===")
+    print_fn("\n=== SOLICITUD DE APROBACIÓN HUMANA (editar_archivo) ===")
     print_fn(f"Archivo: {ruta}")
     print_fn("\n".join(diff) if diff else "(sin diferencias visibles)")
-    while True:
-        respuesta = input_fn("¿Aprobar esta edición? [s/n]: ").strip().lower()
-        if respuesta == "s":
-            return True
-        if respuesta == "n":
-            return False
-        print_fn("Entrada inválida: responde únicamente 's' para aprobar o 'n' para rechazar.")
+    return _confirmar_si_no("¿Aprobar esta edición? [s/n]: ", input_fn=input_fn, print_fn=print_fn)
+
+
+def pedir_aprobacion_accion(accion: str, args: dict, input_fn=input, print_fn=print) -> bool:
+    """Humano en el circuito (HITL) para herramientas MCP que requieren aprobación."""
+    print_fn(f"\n=== SOLICITUD DE APROBACIÓN HUMANA ({accion}) ===")
+    print_fn(json.dumps(args, ensure_ascii=False, indent=2))
+    return _confirmar_si_no(f"¿Aprobar la ejecución de '{accion}'? [s/n]: ", input_fn=input_fn, print_fn=print_fn)
 
 
 @dataclass
@@ -45,6 +58,8 @@ class Politica:
     rutas_protegidas: tuple = ("tests/",)          # el agente no puede "arreglar" las pruebas para que pasen
     max_pasos: int = 15
     aprobar_edicion = None                          # función opcional: humano en el circuito (human-in-the-loop)
+    requieren_aprobacion: set = field(default_factory=set)   # Lab 11: herramientas MCP que exigen aprobación
+    aprobar = None                                  # función opcional aprobar(accion, args) -> bool
 
     def evaluar(self, accion: str, args: dict, paso: int) -> Decision:
         if paso > self.max_pasos:
@@ -61,4 +76,6 @@ class Politica:
                 return Decision(False, f"Ruta protegida: {ruta}")
             if self.aprobar_edicion and not self.aprobar_edicion(args):
                 return Decision(False, "El revisor humano rechazó la edición")
+        if accion in self.requieren_aprobacion and not (self.aprobar and self.aprobar(accion, args)):
+            return Decision(False, f"{accion} requiere aprobación humana y no fue aprobada")
         return Decision(True)

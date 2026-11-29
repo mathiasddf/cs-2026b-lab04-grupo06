@@ -1,0 +1,49 @@
+[
+ {
+  "pensamiento": "Primero consultaré el recurso de estados válidos y reglas de ETA para interpretar correctamente las anomalías.",
+  "accion": "leer_recurso",
+  "args": {
+   "uri": "rutasit://viajes/estados"
+  }
+ },
+ {
+  "pensamiento": "Consultar los buses de la ruta C1 operada por CONECTA para identificar unidades en estado anómalo.",
+  "accion": "buses_en_ruta",
+  "args": {
+   "ruta": "C1",
+   "concesionaria": "CONECTA"
+  }
+ },
+ {
+  "pensamiento": "Calcular el tiempo estimado de llegada del bus desviado BUS-102 hacia PAR-CAYMA-01 en escenario de tráfico alto.",
+  "accion": "tiempo_llegada",
+  "args": {
+   "bus_id": "BUS-102",
+   "paradero_id": "PAR-CAYMA-01",
+   "modo_calculo": "TRAFICO_ALTO"
+  }
+ },
+ {
+  "pensamiento": "El error indicó que los modos válidos son FLUJO_LIBRE, HORA_PUNTA y CLIMA_LLUVIA; corrijo usando HORA_PUNTA.",
+  "accion": "tiempo_llegada",
+  "args": {
+   "bus_id": "BUS-102",
+   "paradero_id": "PAR-CAYMA-01",
+   "modo_calculo": "HORA_PUNTA"
+  }
+ },
+ {
+  "pensamiento": "BUS-102 (placa V1A-702) está DESVIADO fuera del corredor (en_corredor=false) con ETA de 19.6 min hacia PAR-CAYMA-01 (incluye penalidad de +8.0 min). Registro el desvío operativo.",
+  "accion": "reportar_desvio",
+  "args": {
+   "ruta": "C1",
+   "paradero": "PAR-CAYMA-01 (Plaza Cayma)",
+   "motivo": "Bus BUS-102 (V1A-702) en estado DESVIADO fuera del corredor (en_corredor=false); ETA en HORA_PUNTA 19.6 min incluye +8.0 min de penalidad.",
+   "severidad": "ALTA"
+  }
+ },
+ {
+  "pensamiento": "Ya cuento con el diagnóstico completo, el ETA recalculado y el reporte desvios/DESVIO-01.md creado tras la aprobación humana.",
+  "final": "Diagnóstico Ruta C1 (CONECTA): la unidad BUS-102 (placa V1A-702) figura en estado DESVIADO fuera del corredor (en_corredor=false). Su ETA hacia PAR-CAYMA-01 (Plaza Cayma) en modo HORA_PUNTA es 19.6 min (incluyendo +8.0 min de penalidad por anomalía). Tras aprobación humana se registró el incidente en desvios/DESVIO-01.md."
+ }
+]
