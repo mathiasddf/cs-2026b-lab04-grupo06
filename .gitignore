@@ -1,9 +1,13 @@
 .venv/
 __pycache__/
 *.pyc
+*.zip
+.pytest_cache/
+.import_linter_cache/
 .promptfoo/
 resultados.json
 Lab10_recursos_Agentes_AgroConecta_v2/
+Lab11_recursos_MCP/
 agentes/.sandbox/
 GUIA_MATHIAS_*.md
 
