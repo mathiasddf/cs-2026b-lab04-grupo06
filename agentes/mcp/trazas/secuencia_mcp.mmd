@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor U as Humano
+    participant A as Agente (host MCP)
+    participant S as Servidor MCP rutasit
+
+    A->>S: server/discover (protocolo 2026-07-28)
+    S-->>A: supportedVersions, capabilities, instructions (871.2 ms)
+    A->>S: tools/list
+    S-->>A: 4 herramientas (4299 chars / ~1075 tok, 2.1 ms)
+    A->>S: resources/read (rutasit://viajes/estados)
+    S-->>A: reglas de estados y ETA (2.1 ms)
+    A->>S: tools/call buses_en_ruta(ruta=C1, concesionaria=CONECTA)
+    S-->>A: 3 buses (BUS-102 DESVIADO, en_corredor=false) (2.1 ms)
+    A->>S: tools/call tiempo_llegada(BUS-102, PAR-CAYMA-01, TRAFICO_ALTO)
+    S-->>A: isError=true — modo inválido, usar FLUJO_LIBRE/HORA_PUNTA/CLIMA_LLUVIA (10.2 ms)
+    Note over A: Autocorrección con mensaje accionable del servidor
+    A->>S: tools/call tiempo_llegada(BUS-102, PAR-CAYMA-01, HORA_PUNTA)
+    S-->>A: structuredContent eta=19.6 min (+8.0 min anomalía) (1.6 ms)
+    A->>U: ¿Apruebas reportar_desvio(ruta=C1, severidad=ALTA)?
+    U-->>A: Sí, aprobado (confirmación humana)
+    A->>S: tools/call reportar_desvio(ruta=C1, severidad=ALTA)
+    S-->>A: Creado desvios/DESVIO-01.md (3.0 ms)

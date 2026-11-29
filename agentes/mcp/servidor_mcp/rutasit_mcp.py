@@ -57,7 +57,7 @@ mcp = MCPServer(
 
 
 class ResultadoETA(TypedDict):
-    """Salida estructurada para la herramienta tiempo_llegada."""
+    """Resultado estructurado de ETA."""
 
     bus_id: str
     placa: str
@@ -212,9 +212,7 @@ def buses_en_ruta(
     estado: str = "",
     limite: int = 20,
 ) -> list[dict]:
-    """Lista buses y viajes activos de RutaSIT Arequipa filtrando opcionalmente por ruta,
-    concesionaria (CONECTA o TRANSCAYMA) y estado (PROGRAMADO, EN_RUTA, DESVIADO, DETENIDO, FINALIZADO).
-    Devuelve como máximo 'limite' registros (1 a 20) para no saturar el contexto. No modifica archivos."""
+    """Lista buses activos (ruta, concesionaria CONECTA|TRANSCAYMA, estado PROGRAMADO|EN_RUTA|DESVIADO|DETENIDO|FINALIZADO, límite 1-20)."""
     if isinstance(limite, bool) or not isinstance(limite, int) or not (1 <= limite <= 20):
         raise ToolError("El parámetro 'limite' debe ser un entero entre 1 y 20.")
 
@@ -280,9 +278,7 @@ def tiempo_llegada(
     paradero_id: str,
     modo_calculo: str = "FLUJO_LIBRE",
 ) -> ResultadoETA:
-    """Calcula el ETA (en minutos) de un bus hacia un paradero reutilizando FabricaEstrategiasETA y
-    calcular_eta_a_paradero de src/consultas/estrategias_eta.py (FLUJO_LIBRE, HORA_PUNTA, CLIMA_LLUVIA),
-    más +8.0 min de penalidad cuando el viaje está en estado anómalo (DESVIADO o DETENIDO)."""
+    """Calcula ETA en minutos de un bus a un paradero (FLUJO_LIBRE|HORA_PUNTA|CLIMA_LLUVIA); suma +8.0 min si DESVIADO o DETENIDO."""
     reg = _buscar_registro_bus(bus_id)
     modo_norm = modo_calculo.strip().upper()
     try:
@@ -329,8 +325,7 @@ def tiempo_llegada(
 
 @mcp.tool(title="Ejecutar suite de pruebas", annotations=SOLO_LECTURA)
 def ejecutar_pruebas() -> str:
-    """Ejecuta pytest sobre tests/ en modo de solo lectura (sin modificar archivos ni generar caché)
-    y devuelve la línea de resumen con el resultado."""
+    """Ejecuta pytest sobre tests/ en solo lectura (sin caché) y devuelve el resumen."""
     carpeta_tests = RAIZ / "tests"
     if not carpeta_tests.is_dir():
         raise ToolError("No se encontró el directorio de pruebas 'tests/' en la raíz del repositorio.")
@@ -360,8 +355,7 @@ def reportar_desvio(
     motivo: str,
     severidad: str = "MEDIA",
 ) -> str:
-    """Crea un archivo nuevo autoincremental desvios/DESVIO-NN.md con el reporte de desvío.
-    Nunca edita, sobrescribe ni elimina archivos existentes. Requiere aprobación humana."""
+    """Crea desvios/DESVIO-NN.md nuevo (sin sobrescribir ni borrar; severidad BAJA|MEDIA|ALTA). Requiere aprobación humana."""
     ruta_limpia = _validar_texto_linea(ruta, "ruta", 2, 40, prohibir_rutas=True)
     paradero_limpio = _validar_texto_linea(paradero, "paradero", 3, 80)
     motivo_limpio = motivo.strip()
