@@ -1,0 +1,18 @@
+# Biblioteca estándar usada en RutaSIT Arequipa y paquetes externos aprobados por el equipo
+__future__
+abc
+csv
+dataclasses
+datetime
+enum
+io
+json
+math
+pathlib
+re
+time
+typing
+src
+fitness
+jsonschema
+pytest
