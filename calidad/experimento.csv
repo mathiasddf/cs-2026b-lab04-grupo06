@@ -1,0 +1,5 @@
+tarea,integrante,modo,herramienta,minutos,iteraciones_con_ia,compuertas_aprobadas_primer_intento,defectos_en_revision,comprende_todo_el_codigo
+T-A,Integrante 1,con_ia,Google Antigravity (modo agente),,,,,
+T-A,Integrante 2,sin_ia,-,,,,,
+T-B,Integrante 1,sin_ia,-,,,,,
+T-B,Integrante 2,con_ia,Claude Code,,,,,
