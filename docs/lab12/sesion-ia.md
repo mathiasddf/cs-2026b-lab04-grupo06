@@ -1,0 +1,14 @@
+# Registro de sesión TDD asistida por IA — HU-12 (RutaSIT Arequipa)
+
+Historia: **HU-12 · Estimar la hora de llegada al paradero**  
+Rama: `lab12-paul`  
+Asistente: **Google Antigravity (modo agente)**
+
+---
+
+## T1 — Pruebas de aceptación y seguridad en ROJO (`tests/test_hu12_llegada.py`)
+- **Prompt / instrucción usada:** Crear `.github/prompts/implementar-tarea.prompt.md`, `.claude/commands/implementar-tarea.md` y escribir en `tests/test_hu12_llegada.py` las pruebas de los 5 escenarios de `specs/hu-12/spec.md` con soporte para `MODULO` por variable de entorno, verificando que fallen antes de crear código de producción.
+- **Resumen de respuesta de la IA:** Se crearon los prompts reutilizables del equipo y 14 casos de prueba (`test_estimacion_normal_flujo_libre`, `test_estimacion_normal_hora_punta_y_cruce_medianoche`, `test_bus_ya_paso_el_paradero`, `test_gps_sin_datos_o_senal_obsoleta` x3, `test_bus_detenido_sin_division_por_cero`, `test_validacion_seguridad_entradas_invalidas` x6 y `test_saneamiento_inyeccion_formulas`).
+- **Salida de pruebas (ROJO):**
+  - `python -m pytest -q tests/test_hu12_llegada.py`: **14 failed in 0.21s** (`ModuleNotFoundError: No module named 'src.consultas.estimador_llegada'`, código de salida `1`).
+- **Decisión del equipo:** **Aceptada** — las pruebas cubren todos los escenarios Gherkin y fallan en rojo antes de existir `src/consultas/estimador_llegada.py`.
