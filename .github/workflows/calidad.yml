@@ -22,5 +22,5 @@ jobs:
           python -m pip install pytest pytest-cov ruff bandit radon import-linter jsonschema matplotlib
       - name: Ejecutar suite de pruebas del proyecto
         run: python -m pytest -q tests
-      - name: Verificar compuertas de calidad (E1)
-        run: python calidad/verificar.py src.consultas.eventos tests
+      - name: Verificar compuertas de calidad (HU-12)
+        run: python calidad/verificar.py src.consultas.estimador_llegada

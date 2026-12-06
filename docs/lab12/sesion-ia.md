@@ -49,3 +49,14 @@ Asistente: **Google Antigravity (modo agente)**
     * `[PASA]` Radon (complejidad): máximo B (CC=6)
     * `[PASA]` Secretos en el código: 0 posible(s) secreto(s)
 - **Decisión del equipo:** **Aceptada** — todas las compuertas pasaron al primer intento con 100 % de cobertura y 0 hallazgos.
+
+---
+
+## T5 — Integración en CI y verificación de no-regresión (`.github/workflows/calidad.yml`)
+- **Prompt / instrucción usada:** Actualizar `.github/workflows/calidad.yml` para ejecutar `python calidad/verificar.py src.consultas.estimador_llegada` y verificar la suite completa sin regresiones (`pytest`, `lint-imports`, `verificar.py`).
+- **Resumen de respuesta de la IA:** Se actualizó el paso final de `.github/workflows/calidad.yml` para validar `src.consultas.estimador_llegada`.
+- **Salida de verificación integral:**
+  - `python calidad/verificar.py src.consultas.estimador_llegada`: **7/7 compuertas aprobadas** (14 pasan, 0 fallan, 100 % cobertura).
+  - `lint-imports`: **2 contratos cumplidos, 0 rotos** (`FF-01` y `FF-02` KEPT, 21 archivos analizados).
+  - `python -m pytest -q tests`: **47 passed in 0.18s** (33 pruebas existentes + 14 nuevas de HU-12).
+- **Decisión del equipo:** **Aceptada** — listo para abrir PR #3 (sin mergear hasta completar E4).
