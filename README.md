@@ -535,3 +535,68 @@ El servidor se conecta por transporte `stdio` sin abrir puertos ni almacenar cla
 
 8. **¿Por qué nunca debe exponerse una herramienta `ejecutar_comando` libre ni credenciales en la configuración MCP?**  
    Exponer `ejecutar_comando` sin restricciones rompe el principio de mínimo privilegio y convierte cualquier inyección indirecta o *tool poisoning* en ejecución remota arbitraria (lectura de secretos, borrado de repositorio o exfiltración por red); por ello RutaSIT expone únicamente `ejecutar_pruebas()` sin parámetros y `reportar_desvio` aditivo. Asimismo, guardar claves de API o tokens en `.vscode/mcp.json` o `.mcp.json` expone credenciales en el historial Git y a cualquier proceso del workspace; las configuraciones versionadas deben limitarse al comando `stdio` local y delegar secretos (si existieran en despliegue remoto) a gestores seguros o variables de entorno fuera del repositorio.
+
+---
+
+## Desarrollo asistido por IA (Lab 12)
+
+En el Laboratorio 12 se estableció un flujo de ingeniería gobernado para trabajar con asistentes de código en **RutaSIT Arequipa**, combinando **Spec-Driven Development (SDD)** (`specs/hu-12/`), **Test-Driven Development (TDD)** estricto (pruebas en rojo antes de implementar), **8 compuertas automáticas** (`calidad/verificar.py` + `import-linter` `FF-01`/`FF-02`) y **revisión humana cruzada** (`calidad/revision_pr.md`) sobre la historia **HU-12 · Estimar la hora de llegada al paradero** ([`src/consultas/estimador_llegada.py`](src/consultas/estimador_llegada.py)).
+
+### 1. Flujo SDD + TDD + 8 compuertas frente a código IA sin revisar (E5)
+
+![Compuertas de calidad HU-12](docs/lab12/img/compuertas_hu12.png)
+
+| Versión evaluada | Compuertas aprobadas | `pytest` (HU-12) | Cobertura | Ruff | Bandit | Radon (CC) | Observación principal |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`borrador_ia/estimador_v0.py`** | **1 / 7** | 0 / 14 | 8 % | 5 | `B113`, `B501` | C (`CC=15`) | Prompt vago sin `AGENTS.md` ni `spec.md`: importa `os`/`requests`, omite `YA_PASO`/`SIN_DATOS_GPS`/`DETENIDO` y no valida entradas. |
+| **`borrador_ia/estimador_v1.py`** | **3 / 7** | 2 / 14 | 71 % | 2 | 0 | C (`CC=15`) | Corrige solo dependencias prohibidas; sigue fallando casos borde, seguridad de entradas y complejidad. |
+| **`src/consultas/estimador_llegada.py`** | **7 / 7** *(8 / 8 en CI)* | **14 / 14** | **98 %** | **0** | **0** | **B (`CC=7`)** | SDD + TDD + revisión cruzada: reutiliza `FabricaEstrategiasETA` y `calcular_eta_a_paradero()`, sanea `= + - @` y cumple `FF-01`/`FF-02`. |
+
+### 2. Mini experimento de productividad y contraste DORA 2025 / METR 2025 (E6)
+
+| Tarea | Integrante | Modo | Herramienta | Minutos | Iteraciones IA | Compuertas 1er intento | Defectos en revisión | ¿Comprende todo? |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `T-A` | Paul | `con_ia` | Google Antigravity (modo agente) | 14 | 2 | 6/7 | 2 | si |
+| `T-B` | Paul | `sin_ia` | - | 19 | 0 | 6/7 | 1 | si |
+| `T-A` | Mathias | `sin_ia` | - | 22 | 0 | 5/7 | 1 | si |
+| `T-B` | Mathias | `con_ia` | Google Antigravity (modo agente) | 16 | 3 | 7/7 | 1 | si |
+
+- **Lectura honesta frente a DORA 2025 y METR 2025:** El modo `con_ia` promedió **15.0 min** frente a **20.5 min** `sin_ia` (−27 %), pero requirió **2–3 iteraciones** de ajuste y dejó **3 defectos en revisión** (vs. 2 `sin_ia`). Esto coincide con **DORA 2025** (~90 % adopción, >80 % ganancia percibida, ~30 % baja confianza en código generado): la IA amplifica las prácticas previas (buenas con TDD y compuertas, riesgosas sin ellas). A diferencia de **METR 2025** (16 desarrolladores en 246 tareas reales tardaron **19 % más** aunque esperaban ahorrar 24 % y percibieron ir 20 % más rápido), nuestras tareas fueron pequeñas y aisladas; aun así, las iteraciones redujeron la ventaja en `T-B` a solo 3 min. Se reconocen **3 limitaciones**: muestra pequeña (2 personas, 2 tareas), tareas distintas entre sí y efecto de aprendizaje ([`docs/lab12/experimento.md`](docs/lab12/experimento.md)).
+
+### 3. Índice de entregables (Lab 12 — E1 a E8 y Reto Opcional)
+
+- **E1 (Contexto, línea base y compuertas):** [`AGENTS.md`](AGENTS.md) | [`calidad/dependencias_aprobadas.txt`](calidad/dependencias_aprobadas.txt) | [`calidad/verificar.py`](calidad/verificar.py) | [`docs/lab12/linea-base-e1.md`](docs/lab12/linea-base-e1.md)
+- **E2 (Especificación SDD de HU-12):** [`specs/hu-12/spec.md`](specs/hu-12/spec.md) | [`specs/hu-12/plan.md`](specs/hu-12/plan.md) | [`specs/hu-12/tasks.md`](specs/hu-12/tasks.md)
+- **E3 (Implementación TDD y CI):** [`tests/test_hu12_llegada.py`](tests/test_hu12_llegada.py) | [`src/consultas/estimador_llegada.py`](src/consultas/estimador_llegada.py) | [`.github/prompts/implementar-tarea.prompt.md`](.github/prompts/implementar-tarea.prompt.md) | [`.claude/commands/implementar-tarea.md`](.claude/commands/implementar-tarea.md) | [`docs/lab12/sesion-ia.md`](docs/lab12/sesion-ia.md) | [`.github/workflows/calidad.yml`](.github/workflows/calidad.yml)
+- **E4 (Revisión de PR — IA vs. humana):** [`calidad/revision_pr.md`](calidad/revision_pr.md) | [`docs/lab12/revision-pr.md`](docs/lab12/revision-pr.md)
+- **E5 (Compuertas frente a borrador sin revisar + Compuerta 8):** [`borrador_ia/estimador_v0.py`](borrador_ia/estimador_v0.py) | [`borrador_ia/estimador_v1.py`](borrador_ia/estimador_v1.py) | [`docs/lab12/trazas/calidad_estimador_v0.json`](docs/lab12/trazas/calidad_estimador_v0.json) | [`docs/lab12/trazas/calidad_estimador_v1.json`](docs/lab12/trazas/calidad_estimador_v1.json) | [`docs/lab12/trazas/calidad_estimador_llegada.json`](docs/lab12/trazas/calidad_estimador_llegada.json) | [`docs/lab12/generar_grafico_e5.py`](docs/lab12/generar_grafico_e5.py) | [`docs/lab12/img/compuertas_hu12.png`](docs/lab12/img/compuertas_hu12.png)
+- **E6 (Experimento DORA 2025 / METR 2025):** [`docs/lab12/experimento.csv`](docs/lab12/experimento.csv) | [`docs/lab12/experimento.md`](docs/lab12/experimento.md)
+- **E7 (Bitácora de IA y errores reales):** [`docs/lab12/bitacora-ia.md`](docs/lab12/bitacora-ia.md)
+- **E8 (Política oficial ADR-012):** [`docs/architecture/adr/012-uso-de-ia.md`](docs/architecture/adr/012-uso-de-ia.md)
+- **Reto Opcional (+2 pts — Opción B, plantilla SDD `nueva-historia`):** [`.github/prompts/nueva-historia.prompt.md`](.github/prompts/nueva-historia.prompt.md) | [`.claude/commands/nueva-historia.md`](.claude/commands/nueva-historia.md) | [`specs/hu-13/spec.md`](specs/hu-13/spec.md) | [`specs/hu-13/plan.md`](specs/hu-13/plan.md) | [`specs/hu-13/tasks.md`](specs/hu-13/tasks.md)
+
+### Cuestionario de reflexión (Lab 12)
+
+1. **¿Qué aporta la especificación previa (SDD) frente al "vibe coding" en un proyecto existente como RutaSIT?**  
+   SDD (`specs/hu-12/spec.md`, `plan.md`, `tasks.md`) fija de antemano el contrato de entrada/salida, los casos borde obligatorios (`YA_PASO`, `SIN_DATOS_GPS` > 60 s de HU-03, `DETENIDO`), la reutilización de `FabricaEstrategiasETA` y `calcular_eta_a_paradero()` y la sección `## Fuera de alcance`. Sin esa especificación, el "vibe coding" (`borrador_ia/estimador_v0.py`) inventó un diseño incompatible que aprobó solo **1/7** compuertas (0/14 pruebas).
+
+2. **¿Por qué escribir las pruebas antes (TDD) cambia el comportamiento del asistente de IA?**  
+   Al escribir primero los 14 casos en `tests/test_hu12_llegada.py` en rojo (`ModuleNotFoundError` en `E3-T1`) y prohibir modificarlos, la IA deja de adivinar requisitos y trabaja acotada por un oráculo determinista: cada tarea (`T2`, `T3`, `T4`) avanza de 2/14 a 7/14 y finalmente 14/14 pasando sin sobreingeniería ni regresiones.
+
+3. **¿Qué errores del código generado por IA detectaron las 8 compuertas automáticas que una lectura rápida pudo pasar por alto?**  
+   En `borrador_ia/estimador_v0.py`, `calidad/verificar.py` detectó de forma automática importaciones fuera de `calidad/dependencias_aprobadas.txt` (`os`, `requests`), vulnerabilidades de seguridad en `bandit` (`B113` falta de `timeout` y `B501` `verify=False`), 5 hallazgos de `ruff`, complejidad ciclomática excesiva en `radon` (rango `C`, `CC=15`), baja cobertura (`8 %`) y 14 fallos funcionales en `pytest`; además la Compuerta 8 (`import-linter`) protege en CI los contratos `FF-01` y `FF-02`.
+
+4. **¿Qué encontró la revisión humana que las compuertas automáticas y la revisión por IA no detectaron (y qué falso positivo tuvo la IA)?**  
+   En E4 (`docs/lab12/revision-pr.md`), el revisor humano validó la pertinencia geográfica de los límites de Arequipa (`lat` `[-16.60, -16.20]`, `lon` `[-71.75, -71.35]`), la coherencia semántica del umbral `60 s` con HU-03 y exigió documentar los 4 estados y `ValueError` en el docstring público (`H-2`). Asimismo, descartó el **falso positivo `IA-3`** de la revisión automática, que sugería acoplar `estimador_llegada.py` con `ServicioConsultas` y `PublicadorEventos` violando `## Fuera de alcance` de `spec.md`.
+
+5. **¿Cómo se comparan nuestros tiempos y defectos del mini experimento con los hallazgos de DORA 2025 y METR 2025?**  
+   En E6 (`docs/lab12/experimento.csv`), el trabajo `con_ia` promedió **15.0 min** frente a **20.5 min** `sin_ia`, pero acumuló **3 defectos en revisión** (vs. 2 `sin_ia`) y requirió 2–3 iteraciones. Al igual que **DORA 2025**, la IA amplificó la disciplina del flujo (TDD + compuertas) en lugar de reemplazar la revisión humana; y frente a **METR 2025** (+19 % tiempo real en tareas grandes), nuestra ventaja se acotó en `T-B` (16 vs. 19 min) precisamente por el tiempo invertido en iterar y validar.
+
+6. **¿Qué reglas de `AGENTS.md` y `ADR-012` protegen la arquitectura (`.importlinter`) y la seguridad del repositorio?**  
+   `AGENTS.md` y `ADR-012` prohíben ciclos hacia `src.consultas.servicio` (`FF-01`), impiden que el dominio puro importe SDKs externos, `externos` o `antes` (`FF-02`), prohíben agregar dependencias fuera de `calidad/dependencias_aprobadas.txt`, bloquean `shell=True`/`eval`/`exec`/`pickle`, exigen datos ficticios (cero PII/secretos) y obligan a aprobar las 8 compuertas en CI.
+
+7. **¿Por qué la responsabilidad final de cada línea fusionada sigue siendo humana aunque la escriba un agente de IA?**  
+   Porque la IA es probabilística, puede alucinar requisitos fuera de alcance (`IA-3`) o introducir fallos sutiles (`IA-1`, `IA-2`, `estimador_v0.py`). Como formaliza `ADR-012`, el autor del commit (`Asistencia-IA:`) y el revisor humano que aprueba `calidad/revision_pr.md` asumen la responsabilidad técnica, de seguridad y de negocio de todo código fusionado a `main`.
+
+8. **¿Qué automatización reutilizable (prompts del equipo / CI / Reto Opcional) queda instalada para futuras historias de RutaSIT?**  
+   Quedan versionados los prompts SDD [`nueva-historia.prompt.md`](.github/prompts/nueva-historia.prompt.md) y [`nueva-historia.md`](.claude/commands/nueva-historia.md) (validados con `specs/hu-13/`), los prompts TDD [`implementar-tarea.prompt.md`](.github/prompts/implementar-tarea.prompt.md) y [`implementar-tarea.md`](.claude/commands/implementar-tarea.md), la lista de chequeo [`calidad/revision_pr.md`](calidad/revision_pr.md) y el workflow [`.github/workflows/calidad.yml`](.github/workflows/calidad.yml) ejecutando `pytest` y las 8 compuertas de [`calidad/verificar.py`](calidad/verificar.py).
