@@ -12,3 +12,13 @@ Asistente: **Google Antigravity (modo agente)**
 - **Salida de pruebas (ROJO):**
   - `python -m pytest -q tests/test_hu12_llegada.py`: **14 failed in 0.21s** (`ModuleNotFoundError: No module named 'src.consultas.estimador_llegada'`, código de salida `1`).
 - **Decisión del equipo:** **Aceptada** — las pruebas cubren todos los escenarios Gherkin y fallan en rojo antes de existir `src/consultas/estimador_llegada.py`.
+
+---
+
+## T2 — Núcleo del estimador reutilizando estrategias ETA (`src/consultas/estimador_llegada.py`)
+- **Prompt / instrucción usada:** Implementar SOLO la tarea T2: crear `src/consultas/estimador_llegada.py` con `estimar_hora_llegada` y `_formatear_hora_llegada`, reutilizando `FabricaEstrategiasETA` y `calcular_eta_a_paradero()` de `src/consultas/estrategias_eta.py`.
+- **Resumen de respuesta de la IA:** Se implementó el cálculo normal (`EN_CAMINO`) delegando el algoritmo de ETA a `FabricaEstrategiasETA` y `calcular_eta_a_paradero()`.
+- **Salida de pruebas y compuertas (progreso parcial):**
+  - `python -m pytest -q tests/test_hu12_llegada.py`: **2 passed, 12 failed** (pasan los 2 escenarios normales de T2; fallan los de T3/T4).
+  - `python calidad/verificar.py src.consultas.estimador_llegada`: **6/7 compuertas aprobadas** (solo falla `Pruebas (pytest)` por los 12 casos pendientes de T3/T4; Cobertura 100 %, Ruff 0, Bandit 0, Radon A CC=1, Secretos 0).
+- **Decisión del equipo:** **Aceptada** — reutiliza correctamente `src/consultas/estrategias_eta.py` sin duplicar lógica ni violar `.importlinter`.
