@@ -5,6 +5,41 @@ from src.consultas.estrategias_eta import FabricaEstrategiasETA, calcular_eta_a_
 
 _FABRICA_ETA = FabricaEstrategiasETA()
 _MAX_ANTIGUEDAD_GPS_SEG = 60
+_MAX_VELOCIDAD_KMH = 120.0
+_LAT_MIN_AQP, _LAT_MAX_AQP = -16.60, -16.20
+_LON_MIN_AQP, _LON_MAX_AQP = -71.75, -71.35
+_PREFIJOS_PELIGROSOS = ("=", "+", "-", "@")
+
+
+def _sanear_texto(texto: str) -> str:
+    """Limpia espacios y neutraliza prefijos de inyección de fórmulas."""
+    limpio = texto.strip()
+    if limpio.startswith(_PREFIJOS_PELIGROSOS):
+        return f"'{limpio}"
+    return limpio
+
+
+def _validar_coordenadas(coordenadas: tuple[float, float] | None) -> None:
+    """Verifica que las coordenadas estén dentro del área metropolitana de Arequipa."""
+    if coordenadas is None:
+        return
+    lat, lon = coordenadas
+    if not (_LAT_MIN_AQP <= lat <= _LAT_MAX_AQP and _LON_MIN_AQP <= lon <= _LON_MAX_AQP):
+        raise ValueError(f"Coordenadas fuera del área de Arequipa: ({lat}, {lon})")
+
+
+def _validar_entradas(
+    placa: str,
+    paradero: str,
+    velocidad_kmh: float | None,
+    coordenadas: tuple[float, float] | None,
+) -> None:
+    """Valida rangos físicos y campos obligatorios antes de estimar."""
+    if not placa.strip() or not paradero.strip():
+        raise ValueError("La placa y el nombre del paradero son obligatorios.")
+    if velocidad_kmh is not None and not (0.0 <= velocidad_kmh <= _MAX_VELOCIDAD_KMH):
+        raise ValueError(f"Velocidad fuera de rango físico [0, 120] km/h: {velocidad_kmh}")
+    _validar_coordenadas(coordenadas)
 
 
 def _formatear_hora_llegada(hora_actual: datetime, eta_minutos: float) -> str:
@@ -83,9 +118,13 @@ def estimar_hora_llegada(
     coordenadas: tuple[float, float] | None = None,
 ) -> dict[str, object]:
     """Estima la hora de llegada del bus al paradero reutilizando las estrategias ETA."""
+    _validar_entradas(placa, paradero, velocidad_kmh, coordenadas)
+    placa_segura = _sanear_texto(placa)
+    paradero_seguro = _sanear_texto(paradero)
+
     borde = _evaluar_casos_borde(
-        placa,
-        paradero,
+        placa_segura,
+        paradero_seguro,
         posicion_bus_km,
         posicion_paradero_km,
         velocidad_kmh,
@@ -104,9 +143,9 @@ def estimar_hora_llegada(
     hora_llegada = _formatear_hora_llegada(hora_actual, eta_minutos)
     return _respuesta(
         "EN_CAMINO",
-        placa,
-        paradero,
+        placa_segura,
+        paradero_seguro,
         eta_minutos,
         hora_llegada,
-        f"Bus {placa} en camino a {paradero} (llegada estimada {hora_llegada}).",
+        f"Bus {placa_segura} en camino a {paradero_seguro} (llegada estimada {hora_llegada}).",
     )

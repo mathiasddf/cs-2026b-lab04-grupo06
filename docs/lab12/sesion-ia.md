@@ -32,3 +32,20 @@ Asistente: **Google Antigravity (modo agente)**
   - `python -m pytest -q tests/test_hu12_llegada.py`: **7 passed, 7 failed** (pasan todos los escenarios de flujo normal y casos borde; solo fallan los 7 casos de seguridad/saneamiento de T4).
   - `python calidad/verificar.py src.consultas.estimador_llegada`: **6/7 compuertas aprobadas** (Cobertura 100 %, Ruff 0, Bandit 0, Radon B CC=6, Secretos 0).
 - **Decisión del equipo:** **Corregida/aceptada** — se verificó que la regla `> 60 s` coincida con HU-03 y que la comprobación de `SIN_DATOS_GPS` preceda a `YA_PASO` y `DETENIDO` para evitar comparaciones con `None`.
+
+---
+
+## T4 — Validaciones de seguridad y 7/7 compuertas (`src/consultas/estimador_llegada.py`)
+- **Prompt / instrucción usada:** Implementar SOLO la tarea T4: agregar `_validar_entradas`, `_validar_coordenadas` y `_sanear_texto` para validar rangos físicos (`[0, 120]` km/h), coordenadas de Arequipa, campos obligatorios y saneamiento de prefijos `= + - @`, logrando 7/7 compuertas en `calidad/verificar.py`.
+- **Resumen de respuesta de la IA:** Se implementaron las validaciones de entrada y saneamiento antes de evaluar casos borde, sin modificar `tests/test_hu12_llegada.py`.
+- **Salida de pruebas y compuertas (7/7 EN VERDE):**
+  - `python -m pytest -q tests/test_hu12_llegada.py`: **14 passed in 0.03s**.
+  - `python calidad/verificar.py src.consultas.estimador_llegada`: **7/7 compuertas aprobadas**:
+    * `[PASA]` Dependencias aprobadas: 2 importaciones aprobadas
+    * `[PASA]` Pruebas (pytest): 14 pasan, 0 fallan
+    * `[PASA]` Cobertura: 100 % (mínimo 85 %)
+    * `[PASA]` Ruff (estilo y errores): 0 hallazgo(s)
+    * `[PASA]` Bandit (seguridad): sin hallazgos
+    * `[PASA]` Radon (complejidad): máximo B (CC=6)
+    * `[PASA]` Secretos en el código: 0 posible(s) secreto(s)
+- **Decisión del equipo:** **Aceptada** — todas las compuertas pasaron al primer intento con 100 % de cobertura y 0 hallazgos.
