@@ -22,3 +22,13 @@ Asistente: **Google Antigravity (modo agente)**
   - `python -m pytest -q tests/test_hu12_llegada.py`: **2 passed, 12 failed** (pasan los 2 escenarios normales de T2; fallan los de T3/T4).
   - `python calidad/verificar.py src.consultas.estimador_llegada`: **6/7 compuertas aprobadas** (solo falla `Pruebas (pytest)` por los 12 casos pendientes de T3/T4; Cobertura 100 %, Ruff 0, Bandit 0, Radon A CC=1, Secretos 0).
 - **Decisión del equipo:** **Aceptada** — reutiliza correctamente `src/consultas/estrategias_eta.py` sin duplicar lógica ni violar `.importlinter`.
+
+---
+
+## T3 — Casos borde obligatorios (`src/consultas/estimador_llegada.py`)
+- **Prompt / instrucción usada:** Implementar SOLO la tarea T3: agregar `_evaluar_casos_borde` para manejar bus que ya pasó el paradero (`YA_PASO`), GPS sin datos o señal obsoleta > 60 s (`SIN_DATOS_GPS`) y bus detenido con velocidad `0.0` (`DETENIDO`) sin `ZeroDivisionError`.
+- **Resumen de respuesta de la IA:** Se extrajo `_evaluar_casos_borde` y `_respuesta` para mantener baja complejidad y responder tempranamente ante los 3 casos borde.
+- **Salida de pruebas y compuertas:**
+  - `python -m pytest -q tests/test_hu12_llegada.py`: **7 passed, 7 failed** (pasan todos los escenarios de flujo normal y casos borde; solo fallan los 7 casos de seguridad/saneamiento de T4).
+  - `python calidad/verificar.py src.consultas.estimador_llegada`: **6/7 compuertas aprobadas** (Cobertura 100 %, Ruff 0, Bandit 0, Radon B CC=6, Secretos 0).
+- **Decisión del equipo:** **Corregida/aceptada** — se verificó que la regla `> 60 s` coincida con HU-03 y que la comprobación de `SIN_DATOS_GPS` preceda a `YA_PASO` y `DETENIDO` para evitar comparaciones con `None`.
