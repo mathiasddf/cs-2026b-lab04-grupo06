@@ -133,6 +133,16 @@ def g_secretos(archivo):
     return not hallados, f"{len(hallados)} posible(s) secreto(s)"
 
 
+def g_arquitectura():
+    r = correr([sys.executable, "-c", "import importlinter.cli; importlinter.cli.lint_imports()"])
+    ok = r.returncode == 0
+    if ok:
+        return True, "FF-01 y FF-02 en verde", 0
+    salida = (r.stdout + "\n" + r.stderr).strip().splitlines()
+    detalle = salida[-1][:70] if salida else "error al ejecutar import-linter"
+    return False, f"falló ({detalle})", r.returncode
+
+
 def verificar(modulo, archivo_pruebas=None):
     spec = importlib.util.find_spec(modulo)
     archivo = pathlib.Path(spec.origin) if spec and spec.origin else None
@@ -147,6 +157,7 @@ def verificar(modulo, archivo_pruebas=None):
         "Bandit (seguridad)": g_bandit(archivo),
         "Radon (complejidad)": g_radon(archivo),
         "Secretos en el código": g_secretos(archivo),
+        "Arquitectura (import-linter)": g_arquitectura(),
     }
     print(f"\nCompuertas de calidad · {modulo}")
     for nombre, (ok, detalle, *_) in compuertas.items():

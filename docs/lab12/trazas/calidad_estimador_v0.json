@@ -1,0 +1,37 @@
+{
+ "Dependencias aprobadas": {
+  "ok": false,
+  "detalle": "no aprobadas: os, requests",
+  "valor": null
+ },
+ "Pruebas (pytest)": {
+  "ok": false,
+  "detalle": "0 pasan, 14 fallan",
+  "valor": 0
+ },
+ "Cobertura": {
+  "ok": false,
+  "detalle": "8 % (mínimo 85 %)",
+  "valor": 8.333333333333334
+ },
+ "Ruff (estilo y errores)": {
+  "ok": false,
+  "detalle": "5 hallazgo(s)",
+  "valor": 5
+ },
+ "Bandit (seguridad)": {
+  "ok": false,
+  "detalle": "B113 (MEDIUM), B501 (HIGH)",
+  "valor": 2
+ },
+ "Radon (complejidad)": {
+  "ok": false,
+  "detalle": "máximo C (CC=15)",
+  "valor": 15
+ },
+ "Secretos en el código": {
+  "ok": true,
+  "detalle": "0 posible(s) secreto(s)",
+  "valor": null
+ }
+}
