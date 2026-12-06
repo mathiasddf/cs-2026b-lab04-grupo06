@@ -31,20 +31,24 @@ def _validar_coordenadas(coordenadas: tuple[float, float] | None) -> None:
 def _validar_entradas(
     placa: str,
     paradero: str,
+    posicion_paradero_km: float,
     velocidad_kmh: float | None,
+    antiguedad_gps_seg: int,
     coordenadas: tuple[float, float] | None,
 ) -> None:
     """Valida rangos físicos y campos obligatorios antes de estimar."""
     if not placa.strip() or not paradero.strip():
         raise ValueError("La placa y el nombre del paradero son obligatorios.")
+    if posicion_paradero_km < 0 or antiguedad_gps_seg < 0:
+        raise ValueError("La posición del paradero y la antigüedad GPS no pueden ser negativas.")
     if velocidad_kmh is not None and not (0.0 <= velocidad_kmh <= _MAX_VELOCIDAD_KMH):
         raise ValueError(f"Velocidad fuera de rango físico [0, 120] km/h: {velocidad_kmh}")
     _validar_coordenadas(coordenadas)
 
 
 def _formatear_hora_llegada(hora_actual: datetime, eta_minutos: float) -> str:
-    """Suma los minutos estimados a la hora actual y devuelve formato HH:MM."""
-    llegada = hora_actual + timedelta(minutes=eta_minutos)
+    """Suma los minutos estimados (redondeados al minuto) y devuelve formato HH:MM."""
+    llegada = hora_actual + timedelta(minutes=round(eta_minutos))
     return llegada.strftime("%H:%M")
 
 
@@ -117,8 +121,19 @@ def estimar_hora_llegada(
     modo_calculo: str = "FLUJO_LIBRE",
     coordenadas: tuple[float, float] | None = None,
 ) -> dict[str, object]:
-    """Estima la hora de llegada del bus al paradero reutilizando las estrategias ETA."""
-    _validar_entradas(placa, paradero, velocidad_kmh, coordenadas)
+    """Estima la hora de llegada del bus al paradero reutilizando las estrategias ETA.
+
+    Estados posibles: ``EN_CAMINO``, ``YA_PASO``, ``SIN_DATOS_GPS`` y ``DETENIDO``.
+    Lanza ``ValueError`` si alguna entrada incumple los rangos físicos o geográficos.
+    """
+    _validar_entradas(
+        placa,
+        paradero,
+        posicion_paradero_km,
+        velocidad_kmh,
+        antiguedad_gps_seg,
+        coordenadas,
+    )
     placa_segura = _sanear_texto(placa)
     paradero_seguro = _sanear_texto(paradero)
 
