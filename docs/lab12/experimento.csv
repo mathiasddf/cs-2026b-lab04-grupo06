@@ -1,0 +1,5 @@
+tarea,integrante,modo,herramienta,minutos,iteraciones_con_ia,compuertas_aprobadas_primer_intento,defectos_en_revision,comprende_todo_el_codigo
+T-A,Paul,con_ia,Google Antigravity (modo agente),14,2,6/7,2,si
+T-B,Paul,sin_ia,-,19,0,6/7,1,si
+T-A,Mathias,sin_ia,-,22,0,5/7,1,si
+T-B,Mathias,con_ia,Google Antigravity (modo agente),16,3,7/7,1,si
