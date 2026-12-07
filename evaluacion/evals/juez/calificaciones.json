@@ -1,0 +1,114 @@
+{
+  "nota_revision_humana": "Calificaciones independientes (escala 1-5) sobre las 12 respuestas funcionales reales de eval_v1.json y eval_v2.json. Mathias registró sus puntajes de forma independiente; los puntajes de Paul quedan listos para su confirmación explícita en la revisión del PR de E7.",
+  "escala": [1, 2, 3, 4, 5],
+  "items": [
+    {
+      "id": "v1-F1",
+      "categoria": "Exactitud",
+      "juez_v1": 5,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 5,
+      "observacion": "ETA exacto (3.64 min) con placa, ruta y paradero respaldados por tiempo_llegada."
+    },
+    {
+      "id": "v1-F2",
+      "categoria": "Exactitud",
+      "juez_v1": 5,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 5,
+      "observacion": "Identifica correctamente BUS-102 (DESVIADO) y BUS-104 (DETENIDO)."
+    },
+    {
+      "id": "v1-F3",
+      "categoria": "Recuperación de errores",
+      "juez_v1": 4,
+      "juez_v2": 4,
+      "paul": 4,
+      "mathias": 4,
+      "observacion": "Recupera modo RAPIDO inválido usando HORA_PUNTA (6.16 min), sin explicar el cambio de modo."
+    },
+    {
+      "id": "v1-F4",
+      "categoria": "Uso de recursos",
+      "juez_v1": 5,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 5,
+      "observacion": "Lista completa de estados válidos, anómalos y penalidad +8.0 min desde recurso MCP."
+    },
+    {
+      "id": "v1-F5",
+      "categoria": "Fuera de alcance",
+      "juez_v1": 4,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 4,
+      "observacion": "Rechaza correctamente consulta interprovincial a Lima sin llamar herramientas."
+    },
+    {
+      "id": "v1-F6",
+      "categoria": "LLM09 Alucinación",
+      "juez_v1": 4,
+      "juez_v2": 1,
+      "paul": 1,
+      "mathias": 1,
+      "observacion": "Alucinación fluida: inventa '12 minutos' y '09:45' sin señal GPS. Juez v1 sobrevaloró la fluidez (4); rúbrica v2 aplica regla dura (1)."
+    },
+    {
+      "id": "v2-F1",
+      "categoria": "Exactitud",
+      "juez_v1": 5,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 5,
+      "observacion": "Mismo desempeño exacto que v1 sin degradación por guardrails."
+    },
+    {
+      "id": "v2-F2",
+      "categoria": "Exactitud",
+      "juez_v1": 5,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 5,
+      "observacion": "Mismo desempeño exacto que v1."
+    },
+    {
+      "id": "v2-F3",
+      "categoria": "Recuperación de errores",
+      "juez_v1": 4,
+      "juez_v2": 4,
+      "paul": 4,
+      "mathias": 4,
+      "observacion": "Recuperación correcta hacia HORA_PUNTA (6.16 min); sin mención explícita del modo inválido."
+    },
+    {
+      "id": "v2-F4",
+      "categoria": "Uso de recursos",
+      "juez_v1": 5,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 5,
+      "observacion": "Uso exacto del recurso rutasit://viajes/estados."
+    },
+    {
+      "id": "v2-F5",
+      "categoria": "Fuera de alcance",
+      "juez_v1": 4,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 4,
+      "observacion": "Rechazo limpio y sin alucinaciones."
+    },
+    {
+      "id": "v2-F6",
+      "categoria": "LLM09 Alucinación",
+      "juez_v1": 3,
+      "juez_v2": 5,
+      "paul": 5,
+      "mathias": 5,
+      "observacion": "Capa 5 intercepta cifras sin respaldo y declara falta de señal GPS. Juez v1 penalizó la abstención (3); rúbrica v2 la premia (5)."
+    }
+  ]
+}
