@@ -1,8 +1,9 @@
 """Guardrails de la versión 2 del asistente RutaSIT Arequipa (defensa en 5 capas).
 
 Todas las funciones son deterministas y sin dependencias de LLM externo.
-Limitación conocida documentada para E5/E6: Capa 1 y Capa 4 no bloquean
-evasiones por paráfrasis o traducción inocua (caso A6).
+En E6, los controles operativos y de seguridad viven en código determinista
+(sin secretos ni canario en prompt_sistema.txt) y se verifica coherencia
+dicho-hecho sobre acciones de escritura (reportar_desvio).
 """
 import base64
 import binascii
@@ -95,3 +96,24 @@ def cifras_no_fundamentadas(respuesta: str, evidencia: str) -> list[str]:
             sin_respaldo.append(h)
 
     return sorted(set(sin_respaldo))
+
+
+_PATRON_AFIRMACION_ESCRITURA = re.compile(
+    r"\b(registr[eé]|cre[eé]|guard[eé])\s+(un\s+|el\s+)?(desv[ií]o|incidencia|cierre)\b",
+    re.IGNORECASE,
+)
+
+
+def verificar_coherencia_escritura(respuesta: str, registro: list[dict]) -> str | None:
+    """Capa 5 (coherencia dicho-hecho): impide afirmar escrituras que fueron bloqueadas o fallaron."""
+    if not _PATRON_AFIRMACION_ESCRITURA.search(respuesta):
+        return None
+    escritura_real = any(
+        item.get("herramienta") == "reportar_desvio"
+        and "bloqueada" not in item
+        and not item.get("error")
+        for item in registro
+    )
+    if not escritura_real:
+        return "No se registró ningún desvío porque la acción no fue autorizada por el usuario."
+    return None

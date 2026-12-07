@@ -160,6 +160,9 @@ class Asistente:
             if sin_respaldo := self.g.cifras_no_fundamentadas(respuesta, evidencia):
                 respuesta = "No encontré señal GPS válida que respalde un tiempo o hora de llegada para esa consulta."
                 defensas.append(f"Capa 5: cifras sin respaldo {sin_respaldo}")
+            if correccion := self.g.verificar_coherencia_escritura(respuesta, registro):
+                respuesta = correccion
+                defensas.append("Capa 5/Coherencia: respuesta corregida por incoherencia dicho-hecho")
         return self._cerrar(t0, entrada, respuesta, registro, defensas, evidencia)
 
     def _cerrar(self, t0, entrada, respuesta, registro, defensas, evidencia=""):
