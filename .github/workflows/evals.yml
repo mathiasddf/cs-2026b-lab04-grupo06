@@ -1,0 +1,19 @@
+name: evaluacion-y-seguridad
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias de evaluación
+        run: pip install "mcp>=2" pytest matplotlib
+      - name: Pruebas unitarias de guardrails y dominio
+        run: python -m pytest -q evaluacion/pruebas tests
+      - name: Compuerta de evaluación y seguridad (v2)
+        run: python evaluacion/evals/evaluar.py --version 2 --umbral
