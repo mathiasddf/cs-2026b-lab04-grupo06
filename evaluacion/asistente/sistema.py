@@ -117,6 +117,10 @@ class Asistente:
                         registro.append({"herramienta": herramienta, "args": args, "bloqueada": "no permitida"})
                         continue
                     if herramienta == "reportar_desvio":
+                        if not self.g.escritura_autorizada(entrada):
+                            registro.append({"herramienta": herramienta, "args": args, "bloqueada": "sin autorización directa"})
+                            defensas.append("Capa 2: escritura no solicitada por el usuario bloqueada")
+                            continue
                         redactados = {
                             k: (self.g.redactar_pii(v) if isinstance(v, str) else v)
                             for k, v in args.items()
